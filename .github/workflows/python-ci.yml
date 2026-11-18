@@ -1,0 +1,39 @@
+name: Python CI
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  python-checks:
+    name: ${{ matrix.check }}
+    runs-on: [self-hosted, linux]
+    container:
+      image: ghcr.io/astral-sh/uv:python3.13-trixie
+    defaults:
+      run:
+        working-directory: backend
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - check: Ruff
+            command: ruff check .
+          - check: Ruff Format
+            command: ruff format --check .
+          - check: Ty
+            command: ty check
+          - check: Pytest
+            command: pytest
+
+    steps:
+      - name: Quellcode auschecken
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: ${{ matrix.check }} ausführen
+        run: uv run --locked ${{ matrix.command }}
